@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NatureShield · Your Readiness Dashboard</title>
+<meta name="description" content="Your NatureShield capital readiness dashboard — indicative score, six-dimension radar, capital pathway and access potential."/>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@300;400;500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#06111A;--ink2:#0b1c28;--ink3:#0d2030;
+  --teal:#0A7070;--teal2:#0d8a8a;
+  --gold:#C09A3C;--gold2:#d4aa44;
+  --cream:#F7F3EC;
+  --smoke:rgba(247,243,236,0.55);
+  --dim:rgba(247,243,236,0.35);
+  --border:rgba(247,243,236,0.10);
+}
+html{font-family:"Manrope",sans-serif;background:var(--ink);color:var(--cream);overflow-x:hidden;}
+a{text-decoration:none;color:inherit;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{opacity:.5;}50%{opacity:1;}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;justify-content:space-between;padding:0 52px;height:60px;background:rgba(6,17,26,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.nav-brand{display:flex;flex-direction:column;}
+.nav-name{font-family:"EB Garamond",serif;font-size:18px;letter-spacing:3px;color:var(--cream);text-transform:uppercase;line-height:1;}
+.nav-name em{font-style:normal;color:var(--gold);}
+.nav-tag{font-size:7px;letter-spacing:2.5px;text-transform:uppercase;color:var(--dim);margin-top:2px;font-family:"DM Mono",monospace;}
+.nav-right{display:flex;align-items:center;gap:0;}
+.nl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:6px 13px;transition:color .2s;font-family:"DM Mono",monospace;}
+.nl:hover{color:var(--cream);}
+.nav-btns{display:flex;gap:8px;margin-left:14px;}
+.nav-btn{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;border:1px solid rgba(247,243,236,0.2);color:var(--cream);padding:7px 14px;font-family:"DM Mono",monospace;transition:all .2s;background:none;cursor:pointer;}
+.nav-btn:hover{border-color:var(--cream);}
+.nav-btn.gold{border-color:var(--gold);color:var(--gold);}
+.nav-btn.gold:hover{background:var(--gold);color:var(--ink);}
+
+/* HEADER */
+.results-header{
+  padding:96px 52px 48px;
+  background:linear-gradient(180deg,var(--ink2) 0%,var(--ink) 100%);
+  border-bottom:1px solid var(--border);
+}
+.rh-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:end;}
+.rh-kicker{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-family:"DM Mono",monospace;margin-bottom:14px;opacity:0;animation:fadeUp .6s .1s forwards;}
+.rh-h{font-family:"EB Garamond",serif;font-size:clamp(36px,4.5vw,58px);font-weight:400;color:var(--cream);line-height:.97;opacity:0;animation:fadeUp .7s .2s forwards;}
+.rh-h em{color:var(--gold);}
+.rh-sub{font-size:13px;color:var(--smoke);line-height:1.75;font-weight:300;margin-top:12px;opacity:0;animation:fadeUp .6s .3s forwards;}
+.rh-meta{display:flex;align-items:center;gap:16px;opacity:0;animation:fadeUp .6s .4s forwards;}
+.rh-badge{background:rgba(10,112,112,0.12);border:1px solid rgba(10,112,112,0.25);padding:8px 14px;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);font-family:"DM Mono",monospace;}
+.rh-disclaimer{font-size:10px;color:var(--dim);font-weight:300;}
+
+/* MAIN DASHBOARD GRID */
+.dashboard{padding:32px 52px 80px;background:var(--ink);}
+.dash-grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:200px 1fr 340px;gap:16px;align-items:start;}
+
+/* SIDEBAR */
+.sidebar{background:rgba(247,243,236,0.03);border:1px solid var(--border);}
+.sb-head{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);font-family:"DM Mono",monospace;padding:18px;border-bottom:1px solid var(--border);}
+.sb-row{padding:14px 18px;border-bottom:1px solid var(--border);}
+.sb-row:last-child{border-bottom:none;}
+.sb-key{font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);font-family:"DM Mono",monospace;margin-bottom:4px;}
+.sb-val{font-size:12px;color:rgba(247,243,236,0.72);font-weight:400;line-height:1.4;}
+.sb-btn{display:block;text-align:center;margin:14px;padding:10px;background:none;border:1px solid var(--border);color:var(--dim);font-size:8px;letter-spacing:2px;text-transform:uppercase;font-family:"DM Mono",monospace;cursor:pointer;transition:all .2s;}
+.sb-btn:hover{border-color:var(--teal);color:var(--teal);}
+
+/* MAIN SCORE PANEL */
+.score-main{background:rgba(247,243,236,0.03);border:1px solid var(--border);padding:32px;}
+.panel-lbl{font-size:8px;letter-spacing:2.5px;text-transform:uppercase;color:var(--dim);font-family:"DM Mono",monospace;margin-bottom:22px;}
+.score-grid{display:grid;grid-template-columns:.42fr .58fr;gap:32px;align-items:center;}
+.score-xl{font-family:"EB Garamond",serif;color:var(--teal);font-size:88px;line-height:.85;letter-spacing:-4px;}
+.score-xl em{font-size:28px;color:var(--dim);font-style:normal;letter-spacing:0;}
+.score-label{font-family:"EB Garamond",serif;color:var(--gold);font-size:24px;font-weight:400;margin:16px 0 10px;}
+.score-desc{font-size:13px;color:var(--smoke);line-height:1.75;max-width:260px;font-weight:300;margin-bottom:20px;}
+.btn-gold{font-size:9px;letter-spacing:2px;text-transform:uppercase;background:var(--gold);color:var(--ink);padding:12px 20px;border:none;cursor:pointer;font-family:"DM Mono",monospace;font-weight:500;transition:background .2s;display:inline-flex;}
+.btn-gold:hover{background:var(--gold2);}
+.btn-outline{font-size:9px;letter-spacing:2px;text-transform:uppercase;border:1px solid rgba(247,243,236,0.2);color:var(--cream);padding:11px 18px;font-family:"DM Mono",monospace;transition:all .2s;display:inline-flex;margin-top:8px;}
+.btn-outline:hover{border-color:var(--cream);}
+
+/* RADAR */
+.radar-wrap{position:relative;height:310px;}
+.radar-svg{width:100%;height:100%;}
+.r-grid{fill:none;stroke:rgba(247,243,236,0.08);stroke-width:1;}
+.r-spoke{stroke:rgba(247,243,236,0.08);stroke-width:1;}
+.r-data{fill:rgba(10,112,112,0.28);stroke:var(--teal);stroke-width:1.8;}
+.r-dot{fill:var(--teal);stroke:var(--ink2);stroke-width:2;}
+.rl{position:absolute;font-size:10px;color:var(--dim);text-align:center;line-height:1.3;white-space:nowrap;}
+.rl strong{display:block;font-family:"EB Garamond",serif;font-size:17px;margin-top:3px;}
+.rl.c-teal strong{color:var(--teal);}
+.rl.c-gold strong{color:var(--gold);}
+.rl.c-red strong{color:#b84040;}
+.rl-top{top:0;left:50%;transform:translateX(-50%);}
+.rl-tr{top:65px;right:0;}
+.rl-br{bottom:65px;right:0;}
+.rl-bot{bottom:0;left:50%;transform:translateX(-50%);}
+.rl-bl{bottom:65px;left:0;}
+.rl-tl{top:65px;left:0;}
+
+/* Benchmark note */
+.score-note{margin-top:20px;background:rgba(247,243,236,0.03);border:1px solid var(--border);padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;}
+.sn-bar{width:4px;background:var(--teal);border-radius:2px;min-height:52px;}
+.sn-text{font-size:12px;color:var(--smoke);line-height:1.65;}
+.sn-bench{display:flex;gap:20px;margin-top:8px;flex-wrap:wrap;}
+.sn-bench span{font-size:10px;color:var(--dim);font-family:"DM Mono",monospace;}
+.sn-bench b{color:rgba(247,243,236,0.55);}
+
+/* ROADMAP */
+.roadmap{background:linear-gradient(135deg,#0a1e30,#071828);border:1px solid var(--border);padding:28px;height:100%;}
+.roadmap .panel-lbl{color:rgba(192,154,60,0.55);text-align:center;margin-bottom:18px;}
+.road-steps{margin-bottom:20px;}
+.road-node{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;padding:10px;border:1px solid transparent;border-radius:0;transition:border-color .2s;margin-bottom:4px;}
+.road-node.done{opacity:.55;}
+.road-node.current{border-color:rgba(192,154,60,0.25);background:rgba(192,154,60,0.04);}
+.road-node.future{opacity:.35;}
+.road-num{width:36px;height:36px;border-radius:50%;border:1px solid rgba(247,243,236,0.15);display:flex;align-items:center;justify-content:center;font-family:"EB Garamond",serif;font-size:17px;color:rgba(247,243,236,0.35);flex-shrink:0;}
+.road-node.current .road-num{border-color:var(--gold);color:var(--gold);}
+.road-node.done .road-num{border-color:var(--teal);color:var(--teal);}
+.road-title{font-size:11px;font-weight:600;color:var(--cream);margin-bottom:2px;}
+.road-sub{font-size:10px;color:var(--dim);line-height:1.5;}
+.road-panel{background:rgba(247,243,236,0.04);border:1px solid rgba(247,243,236,0.08);padding:16px;margin-bottom:14px;}
+.road-panel small{display:block;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-family:"DM Mono",monospace;margin-bottom:5px;}
+.road-panel h3{font-family:"EB Garamond",serif;font-size:22px;color:var(--cream);font-weight:400;margin-bottom:6px;}
+.road-panel p{font-size:11px;color:var(--dim);line-height:1.65;font-weight:300;}
+.road-checklist{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:16px;}
+.road-checklist li{font-size:10px;color:rgba(247,243,236,0.55);padding:4px 0;display:flex;gap:5px;align-items:flex-start;}
+.road-checklist li::before{content:"✓";color:var(--gold);font-size:10px;flex-shrink:0;}
+.road-cta{display:flex;justify-content:center;color:var(--gold);border:1px solid rgba(192,154,60,0.3);padding:11px 20px;font-family:"DM Mono",monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;transition:all .2s;}
+.road-cta:hover{background:rgba(192,154,60,0.08);}
+
+/* BOTTOM 3-COLUMN ROW */
+.dash-bottom{max-width:1280px;margin:16px auto 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.mini{background:rgba(247,243,236,0.03);border:1px solid var(--border);padding:26px;}
+.mini .panel-lbl{margin-bottom:18px;}
+
+/* Donut */
+.donut-wrap{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center;margin-top:10px;}
+.donut{width:115px;height:115px;border-radius:50%;background:conic-gradient(var(--teal) 0 47%,#1a4a2a 47% 72%,var(--gold) 72% 92%,#5a6a74 92% 100%);position:relative;flex-shrink:0;}
+.donut::after{content:"";position:absolute;inset:32px;background:var(--ink);border-radius:50%;border:1px solid var(--border);}
+.donut-list p{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:11px;gap:8px;}
+.donut-list p:last-child{border-bottom:none;}
+.di{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.c-teal{background:var(--teal);}
+.c-green{background:#1a4a2a;}
+.c-gold{background:var(--gold);}
+.c-grey{background:#5a6a74;}
+.emissions-num{font-family:"EB Garamond",serif;font-size:38px;color:var(--cream);line-height:.9;margin:8px 0 4px;letter-spacing:-1px;}
+.emissions-unit{font-size:11px;color:var(--dim);font-weight:300;}
+.mini-link{display:flex;justify-content:center;margin-top:16px;color:var(--dim);font-family:"DM Mono",monospace;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;transition:color .2s;border-top:1px solid var(--border);padding-top:16px;}
+.mini-link:hover{color:var(--teal);}
+
+/* Gauges */
+.gauge-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;align-items:end;margin-top:10px;}
+.semi{width:80px;height:40px;border-radius:80px 80px 0 0;border-width:10px;border-style:solid;border-bottom:0;margin:0 auto 10px;position:relative;border-color:rgba(247,243,236,0.1);}
+.semi.s-teal{border-color:var(--teal);}
+.semi.s-gold{border-color:var(--gold);}
+.semi span{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-family:"EB Garamond",serif;font-size:22px;color:var(--cream);}
+.gauge-row p{font-size:10px;color:var(--dim);margin-top:12px;}
+.bench-note{font-size:11px;color:var(--smoke);line-height:1.6;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+.bench-note strong{color:var(--cream);}
+
+/* Access */
+.access-line{display:grid;grid-template-columns:1fr auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);align-items:start;}
+.access-line:last-of-type{border-bottom:none;}
+.access-line b{display:block;font-size:12px;color:var(--cream);font-weight:500;margin-bottom:3px;}
+.access-line p{font-size:10px;color:var(--dim);line-height:1.55;font-weight:300;}
+.access-amount{text-align:right;flex-shrink:0;}
+.access-amount small{font-size:9px;color:var(--dim);display:block;}
+.access-amount strong{font-family:"EB Garamond",serif;font-size:20px;color:var(--teal);display:block;margin-top:2px;font-weight:400;}
+
+/* NEXT STEPS SECTION */
+.next-steps{background:var(--ink2);padding:56px 52px;border-top:1px solid var(--border);}
+.ns-inner{max-width:1280px;margin:0 auto;}
+.ns-h{font-family:"EB Garamond",serif;font-size:clamp(28px,3.5vw,44px);font-weight:400;color:var(--cream);line-height:1.02;margin-bottom:12px;}
+.ns-h em{color:var(--gold);}
+.ns-sub{font-size:13px;color:var(--smoke);line-height:1.85;font-weight:300;max-width:560px;margin-bottom:40px;}
+.ns-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--border);margin-bottom:40px;}
+.ns-card{background:var(--ink2);padding:28px 24px;transition:background .2s;}
+.ns-card:hover{background:var(--ink3);}
+.ns-n{font-family:"EB Garamond",serif;font-size:42px;color:var(--gold);opacity:.25;line-height:.85;margin-bottom:12px;letter-spacing:-1px;}
+.ns-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--cream);font-family:"DM Mono",monospace;margin-bottom:10px;}
+.ns-body{font-size:12px;color:var(--dim);line-height:1.75;font-weight:300;}
+.ns-tag{display:inline-flex;margin-top:12px;font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--teal);border:1px solid rgba(10,112,112,0.25);padding:4px 8px;font-family:"DM Mono",monospace;}
+.ns-cta-row{display:flex;gap:12px;flex-wrap:wrap;}
+
+/* CONTACT */
+.contact{background:var(--ink);padding:72px 52px;border-top:1px solid var(--border);}
+.contact-inner{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start;}
+.contact-kicker{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-family:"DM Mono",monospace;margin-bottom:14px;}
+.contact-h{font-family:"EB Garamond",serif;font-size:clamp(28px,3.5vw,44px);font-weight:400;color:var(--cream);line-height:1.02;margin-bottom:12px;}
+.contact-h em{color:var(--gold);}
+.contact-body{font-size:13px;color:var(--smoke);line-height:1.85;font-weight:300;margin-bottom:28px;}
+.ci-row{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.ci-key{font-size:8px;letter-spacing:1px;text-transform:uppercase;color:rgba(247,243,236,0.2);font-family:"DM Mono",monospace;padding-top:2px;}
+.ci-val{font-size:12px;color:rgba(247,243,236,0.58);line-height:1.55;}
+.contact-form{background:rgba(247,243,236,0.03);border:1px solid var(--border);padding:36px;}
+.cf-eyebrow{font-size:8px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-family:"DM Mono",monospace;margin-bottom:22px;}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.cf-field{margin-bottom:13px;}
+.cf-label{font-size:8px;letter-spacing:1px;text-transform:uppercase;color:rgba(247,243,236,0.28);display:block;margin-bottom:6px;font-family:"DM Mono",monospace;}
+.cf-input,.cf-select,.cf-textarea{width:100%;background:rgba(247,243,236,0.04);border:1px solid rgba(247,243,236,0.1);padding:11px 13px;font-size:13px;font-family:"Manrope",sans-serif;color:var(--cream);outline:none;transition:border-color .2s;appearance:none;}
+.cf-input:focus,.cf-select:focus,.cf-textarea:focus{border-color:var(--teal);}
+.cf-input::placeholder,.cf-textarea::placeholder{color:rgba(247,243,236,0.18);}
+.cf-textarea{resize:vertical;min-height:100px;}
+.cf-select option{background:var(--ink2);}
+.cf-submit{width:100%;padding:14px;background:var(--gold);color:var(--ink);border:none;font-size:9px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:"DM Mono",monospace;font-weight:500;transition:background .2s;margin-top:4px;}
+.cf-submit:hover{background:var(--gold2);}
+.cf-confirm{display:none;margin-top:14px;padding:16px;background:rgba(10,112,112,0.1);border-left:3px solid var(--teal);font-size:12px;color:var(--smoke);line-height:1.7;}
+.cf-confirm strong{display:block;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);font-family:"DM Mono",monospace;margin-bottom:4px;}
+
+/* FOOTER */
+footer{background:#040b12;border-top:1px solid var(--border);padding:36px 52px 24px;}
+.footer-row{max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.footer-wm{font-family:"EB Garamond",serif;font-size:20px;color:var(--cream);}
+.footer-wm em{color:var(--gold);font-style:italic;}
+.footer-links{display:flex;gap:20px;}
+.footer-links a{font-size:10px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;font-family:"DM Mono",monospace;transition:color .2s;}
+.footer-links a:hover{color:var(--cream);}
+.footer-certs{display:flex;gap:6px;flex-wrap:wrap;}
+.fcert{font-size:8px;letter-spacing:1px;text-transform:uppercase;color:rgba(247,243,236,0.14);border:1px solid rgba(247,243,236,0.07);padding:3px 7px;font-family:"DM Mono",monospace;}
+
+@media(max-width:1100px){
+  nav{padding:0 24px;}.nav-right .nl{display:none;}
+  .dashboard{padding:28px 24px 60px;}.dash-grid{grid-template-columns:1fr;}
+  .sidebar{display:none;}.score-grid{grid-template-columns:1fr;}
+  .dash-bottom{grid-template-columns:1fr;}
+  .ns-grid{grid-template-columns:1fr;}
+  .contact-inner{grid-template-columns:1fr;}
+  .next-steps,.contact,footer{padding-left:28px;padding-right:28px;}
+  .results-header{padding:88px 28px 40px;}
+  .cf-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="natureshield.html" class="nav-brand">
+    <div class="nav-name">NATURE<em>SHIELD</em></div>
+    <div class="nav-tag">Progress. Capital. Nature.</div>
+  </a>
+  <div class="nav-right">
+    <a href="natureshield.html#about-detail" class="nl">About</a>
+    <a href="natureshield.html#debt-nature" class="nl">Debt for Nature</a>
+    <a href="natureshield.html#instruments" class="nl">Instruments</a>
+  </div>
+  <div class="nav-btns">
+    <a href="diagnostic.html" class="nav-btn">New assessment</a>
+    <a href="#contact" class="nav-btn gold">Start a mandate</a>
+  </div>
+</nav>
+
+<!-- HEADER -->
+<section class="results-header">
+  <div class="rh-inner">
+    <div>
+      <div class="rh-kicker">Your readiness dashboard</div>
+      <h1 class="rh-h">Natural Capital &amp; <em>Readiness</em></h1>
+      <p class="rh-sub" id="rh-sub">Indicative diagnostic result — score, radar, capital pathway and access potential generated from your inputs.</p>
+    </div>
+    <div class="rh-meta">
+      <div class="rh-badge">Indicative Result</div>
+      <div class="rh-disclaimer">For a verified, audit-ready assessment,<br/>commission a full NatureShield mandate.</div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="dashboard">
+  <div class="dash-grid">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sb-head">Diagnostic Inputs</div>
+      <div class="sb-row"><div class="sb-key">Sector</div><div class="sb-val" id="d-sector">—</div></div>
+      <div class="sb-row"><div class="sb-key">Size</div><div class="sb-val" id="d-size">—</div></div>
+      <div class="sb-row"><div class="sb-key">Turnover</div><div class="sb-val" id="d-turnover">—</div></div>
+      <div class="sb-row"><div class="sb-key">Objective</div><div class="sb-val" id="d-objective">—</div></div>
+      <div class="sb-row"><div class="sb-key">Timeline</div><div class="sb-val" id="d-timeline">—</div></div>
+      <div class="sb-row"><div class="sb-key">Scope</div><div class="sb-val">Indicative diagnostic</div></div>
+      <a class="sb-btn" href="diagnostic.html">Re-run diagnostic</a>
+    </div>
+
+    <!-- MAIN SCORE -->
+    <div class="score-main">
+      <div class="panel-lbl">Capital Readiness Score</div>
+      <div class="score-grid">
+        <div>
+          <div class="score-xl"><span id="score-num">67</span><em>/100</em></div>
+          <div class="score-label" id="score-label">Moderate Readiness</div>
+          <p class="score-desc" id="score-desc">You are taking meaningful steps. Targeted action will unlock stronger access to capital.</p>
+          <a class="btn-gold" href="#contact">Request full mandate →</a>
+          <br/>
+          <a class="btn-outline" href="natureshield.html#instruments">Explore instruments →</a>
+        </div>
+        <div class="radar-wrap">
+          <svg viewBox="0 0 300 300" class="radar-svg">
+            <!-- Grid polygons -->
+            <polygon points="150,20 250,80 250,220 150,280 50,220 50,80" class="r-grid"/>
+            <polygon points="150,57 217,96 217,204 150,243 83,204 83,96" class="r-grid"/>
+            <polygon points="150,93 183,112 183,188 150,207 117,188 117,112" class="r-grid"/>
+            <!-- Spokes -->
+            <line x1="150" y1="150" x2="150" y2="20" class="r-spoke"/>
+            <line x1="150" y1="150" x2="250" y2="80" class="r-spoke"/>
+            <line x1="150" y1="150" x2="250" y2="220" class="r-spoke"/>
+            <line x1="150" y1="150" x2="150" y2="280" class="r-spoke"/>
+            <line x1="150" y1="150" x2="50" y2="220" class="r-spoke"/>
+            <line x1="150" y1="150" x2="50" y2="80" class="r-spoke"/>
+            <!-- Data polygon — updated by JS -->
+            <polygon id="r-poly" points="150,57 217,120 210,195 150,207 100,200 88,120" class="r-data"/>
+            <!-- Dots -->
+            <circle id="rd0" cx="150" cy="57" r="4" class="r-dot"/>
+            <circle id="rd1" cx="217" cy="120" r="4" class="r-dot"/>
+            <circle id="rd2" cx="210" cy="195" r="4" class="r-dot"/>
+            <circle id="rd3" cx="150" cy="207" r="4" class="r-dot"/>
+            <circle id="rd4" cx="100" cy="200" r="4" class="r-dot"/>
+            <circle id="rd5" cx="88" cy="120" r="4" class="r-dot"/>
+          </svg>
+          <div class="rl rl-top c-teal"><span>Governance</span><strong id="r-gov">82</strong></div>
+          <div class="rl rl-tr c-teal"><span>Strategy</span><strong id="r-strategy">64</strong></div>
+          <div class="rl rl-br c-gold"><span>Risk Mgmt</span><strong id="r-risk">48</strong></div>
+          <div class="rl rl-bot c-red"><span>Metrics</span><strong id="r-metrics">31</strong></div>
+          <div class="rl rl-bl c-gold"><span>Reporting</span><strong id="r-reporting">55</strong></div>
+          <div class="rl rl-tl c-teal"><span>Carbon Data</span><strong id="r-carbon">72</strong></div>
+        </div>
+      </div>
+      <div class="score-note">
+        <div class="sn-bar"></div>
+        <div>
+          <div class="sn-text">Organisations with scores above 70 are <strong>3.2× more likely</strong> to successfully complete DFI or bank engagement within 12 months. Your potential score with a structured NatureShield programme: <strong id="potential-score">84</strong>/100.</div>
+          <div class="sn-bench">
+            <span>Sector average <b>52/100</b></span>
+            <span>Top quartile <b>81/100</b></span>
+            <span>DFI threshold <b>70/100</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROADMAP -->
+    <div class="roadmap">
+      <div class="panel-lbl">Your Path to Capital</div>
+      <div class="road-steps">
+        <div class="road-node done" id="rn1">
+          <div class="road-num">1</div>
+          <div><div class="road-title">Baseline</div><div class="road-sub">Understand ESG starting point</div></div>
+        </div>
+        <div class="road-node done" id="rn2">
+          <div class="road-num">2</div>
+          <div><div class="road-title">ESG Framework</div><div class="road-sub">Policies, data and governance</div></div>
+        </div>
+        <div class="road-node current" id="rn3">
+          <div class="road-num">3</div>
+          <div><div class="road-title">Capital Ready</div><div class="road-sub">Meet lender requirements</div></div>
+        </div>
+        <div class="road-node future" id="rn4">
+          <div class="road-num">4</div>
+          <div><div class="road-title">Financing</div><div class="road-sub">Bank / DFI / instrument</div></div>
+        </div>
+        <div class="road-node future" id="rn5">
+          <div class="road-num">5</div>
+          <div><div class="road-title">Growth & Restore</div><div class="road-sub">Scale impact</div></div>
+        </div>
+      </div>
+      <div class="road-panel">
+        <small id="rp-you">You are here</small>
+        <h3 id="rp-stage">Capital Ready</h3>
+        <p id="rp-desc">Strengthen your ESG evidence to meet the expectations of banks, DFIs and investors.</p>
+      </div>
+      <ul class="road-checklist" id="road-checklist">
+        <li>ESG Policy & Governance</li>
+        <li>Materiality & Risk</li>
+        <li>Carbon Baseline</li>
+        <li>Reporting Systems</li>
+        <li>Board Alignment</li>
+        <li>DFI Documentation</li>
+      </ul>
+      <a href="#contact" class="road-cta">Discuss next steps →</a>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="dash-bottom">
+    <!-- EMISSIONS -->
+    <div class="mini">
+      <div class="panel-lbl">Estimated Emissions</div>
+      <div class="emissions-num" id="em-num">13.12</div>
+      <div class="emissions-unit">tCO₂e estimated baseline</div>
+      <div class="donut-wrap">
+        <div class="donut"></div>
+        <div class="donut-list">
+          <p><i class="di c-teal"></i>Electricity<b>47%</b></p>
+          <p><i class="di c-green"></i>Fuel<b>25%</b></p>
+          <p><i class="di c-gold"></i>Travel<b>20%</b></p>
+          <p><i class="di c-grey"></i>Waste<b>8%</b></p>
+        </div>
+      </div>
+      <div style="font-size:10px;color:var(--dim);margin-top:14px;line-height:1.6;">IEA 2023 Mauritius grid factor 0.7174 kgCO₂/kWh · GHG Protocol aligned · DEFRA 2024</div>
+      <a href="natureshield.html#reports" class="mini-link">View published GHG reports →</a>
+    </div>
+
+    <!-- BENCHMARKING -->
+    <div class="mini">
+      <div class="panel-lbl">Sector Benchmarking</div>
+      <div class="gauge-row">
+        <div>
+          <div class="semi"><span>52</span></div>
+          <p>Sector avg</p>
+        </div>
+        <div>
+          <div class="semi s-teal"><span id="gauge-score">67</span></div>
+          <p>Your score</p>
+        </div>
+        <div>
+          <div class="semi s-gold"><span>81</span></div>
+          <p>Top quartile</p>
+        </div>
+      </div>
+      <div class="bench-note">You outperform <strong id="percentile">68%</strong> of organisations in your sector. Companies above 70 engage DFIs and banks significantly more successfully.</div>
+      <a href="natureshield.html#debt-nature" class="mini-link">Explore capital instruments →</a>
+    </div>
+
+    <!-- POTENTIAL ACCESS -->
+    <div class="mini">
+      <div class="panel-lbl">Potential Access Unlocked</div>
+      <div class="access-line">
+        <div><b>Commercial Bank / Green Facility</b><p>Improve eligibility and secure better terms from commercial banks.</p></div>
+        <div class="access-amount"><small>Up to</small><strong>USD 5M+</strong></div>
+      </div>
+      <div class="access-line">
+        <div><b>DFI & Impact Capital</b><p>Access concessional and blended finance from DFIs and impact investors.</p></div>
+        <div class="access-amount"><small>Up to</small><strong>USD 10M+</strong></div>
+      </div>
+      <div class="access-line">
+        <div><b>Debt-for-Nature Swap</b><p>Restructure obligations into verified conservation outcomes.</p></div>
+        <div class="access-amount"><small>From</small><strong>USD 50M+</strong></div>
+      </div>
+      <div class="access-line">
+        <div><b>Green Bond / Blue Bond</b><p>Position for long-term sustainable finance issuance.</p></div>
+        <div class="access-amount"><small>From</small><strong>USD 20M+</strong></div>
+      </div>
+      <a href="natureshield.html#instruments" class="mini-link">All instruments explained →</a>
+    </div>
+  </div>
+</section>
+
+<!-- NEXT STEPS -->
+<section class="next-steps">
+  <div class="ns-inner">
+    <span style="font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-family:'DM Mono',monospace;margin-bottom:14px;display:block;">From diagnostic to mandate</span>
+    <h2 class="ns-h">What happens <em>next.</em></h2>
+    <p class="ns-sub">Your diagnostic gives you a directional view. To convert this into a verified, bankable ESG baseline — one that DFIs, commercial banks and impact investors will accept — you need a full NatureShield mandate.</p>
+    <div class="ns-grid">
+      <div class="ns-card">
+        <div class="ns-n">01</div>
+        <div class="ns-title">Full ESG Baseline</div>
+        <div class="ns-body">A verified Scope 1, 2 and 3 GHG inventory, environmental risk mapping and natural capital assessment — aligned to GHG Protocol, IEA 2023 and DEFRA 2024. Delivered as a NatureShield-branded institutional report suitable for DFI submission.</div>
+        <span class="ns-tag">NS-MU-2026 Report Series</span>
+      </div>
+      <div class="ns-card">
+        <div class="ns-n">02</div>
+        <div class="ns-title">ESG Framework & Governance</div>
+        <div class="ns-body">Board-level ESG policy, materiality matrix, TCFD-aligned climate risk assessment and ISSB S2-ready disclosure framework. Designed to satisfy the most exacting lender and investor requirements from day one.</div>
+        <span class="ns-tag">TCFD · ISSB S2 · ICMA</span>
+      </div>
+      <div class="ns-card">
+        <div class="ns-n">03</div>
+        <div class="ns-title">Capital Introduction</div>
+        <div class="ns-body">Once the ESG architecture is sound, NatureShield introduces the mandate to relevant capital providers — DFIs, green banks, blended finance facilities and impact investors — with warm introductions and full investor documentation prepared.</div>
+        <span class="ns-tag">DFI · GCF · AFD SUNREF · BII</span>
+      </div>
+    </div>
+    <div class="ns-cta-row">
+      <a href="#contact" class="btn-gold">Start a mandate →</a>
+      <a href="natureshield.html#raise" class="btn-outline">How capital raise works →</a>
+      <a href="diagnostic.html" class="btn-outline">Re-run diagnostic →</a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-inner">
+    <div>
+      <div class="contact-kicker">Convert your result into a mandate</div>
+      <h2 class="contact-h">Tell us about your <em>situation.</em></h2>
+      <p class="contact-body">We respond within 48 hours. All information is strictly confidential. Your diagnostic result gives us a head start — we scope the mandate around your actual gaps, not a generic checklist.</p>
+      <div class="ci-row"><div class="ci-key">Email</div><div class="ci-val">admin@natureshield.mu</div></div>
+      <div class="ci-row"><div class="ci-key">Registered</div><div class="ci-val">Republic of Mauritius · The Philanthropic Foundation SPV · Reg. No. 679</div></div>
+      <div class="ci-row"><div class="ci-key">Coverage</div><div class="ci-val">Mauritius · Pan-African mandate</div></div>
+      <div class="ci-row"><div class="ci-key">Response</div><div class="ci-val">All enquiries within 48 hours · Strictly confidential</div></div>
+    </div>
+    <div class="contact-form">
+      <div class="cf-eyebrow">Mandate enquiry</div>
+      <div class="cf-row">
+        <div class="cf-field"><label class="cf-label">First name</label><input class="cf-input" type="text" placeholder="First name"/></div>
+        <div class="cf-field"><label class="cf-label">Last name</label><input class="cf-input" type="text" placeholder="Last name"/></div>
+      </div>
+      <div class="cf-field"><label class="cf-label">Organisation</label><input class="cf-input" type="text" placeholder="Company or institution"/></div>
+      <div class="cf-field"><label class="cf-label">Work email</label><input class="cf-input" type="email" placeholder="you@organisation.com"/></div>
+      <div class="cf-field"><label class="cf-label">Mandate type</label>
+        <select class="cf-select">
+          <option>Corporate ESG & ISSB readiness</option>
+          <option>Debt-for-nature swap advisory</option>
+          <option>Project finance ESG structuring</option>
+          <option>Carbon & blue economy advisory</option>
+          <option>Green loan / green bond framework</option>
+          <option>Blended finance structuring</option>
+          <option>General enquiry</option>
+        </select>
+      </div>
+      <div class="cf-field"><label class="cf-label">Tell us about your situation</label><textarea class="cf-textarea" placeholder="What are the key gaps from your diagnostic? What capital are you targeting? What is the timeline?"></textarea></div>
+      <button class="cf-submit" id="cf-btn" onclick="handleSubmit()">Submit mandate enquiry →</button>
+      <div class="cf-confirm" id="cf-confirm"><strong>Enquiry received</strong>Thank you. We will respond within 48 hours. All information is strictly confidential.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-row">
+    <div class="footer-wm">Nature<em>Shield</em></div>
+    <div class="footer-links">
+      <a href="natureshield.html">Homepage</a>
+      <a href="natureshield.html#debt-nature">Debt for Nature</a>
+      <a href="diagnostic.html">Run diagnostic</a>
+      <a href="natureshield.html#contact">Contact</a>
+    </div>
+    <div class="footer-certs">
+      <span class="fcert">GHG Protocol</span>
+      <span class="fcert">TCFD</span>
+      <span class="fcert">ISSB S2</span>
+      <span class="fcert">Verra VCS</span>
+      <span class="fcert">IEA 2023</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var p = new URLSearchParams(window.location.search);
+  function g(k,d){ return p.get(k)||d; }
+  function set(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; }
+
+  // Populate sidebar inputs
+  set('d-sector',    g('sector','Hospitality / Hotels'));
+  set('d-size',      g('size','51–200 employees'));
+  set('d-turnover',  g('turnover','USD 5–20M'));
+  set('d-objective', g('objective','Commercial bank / green facility'));
+  set('d-timeline',  g('timeline','6–12 months'));
+
+  // Score
+  var score = parseInt(g('score','67'));
+  set('score-num', score);
+  set('gauge-score', score);
+  set('potential-score', g('potential','84'));
+
+  // Status label + description
+  var status, desc, stage, stageDesc, checklist;
+  if(score >= 80){
+    status='Strong Readiness'; desc='Your ESG evidence base is strong. You are well-positioned for direct DFI and bank engagement. Focus shifts to transaction structuring and investor documentation.';
+    stage='Financing'; stageDesc='You are ready to engage capital providers directly. NatureShield can structure the instrument and manage the investor process.';
+    checklist=['Transaction term sheet','Green finance framework','Investor documentation','DFI introduction','Impact reporting setup','Verification pathway'];
+    setRoadmap(3,3,3,1,0);
+  } else if(score >= 65){
+    status='Moderate Readiness'; desc='You are taking meaningful steps. Two or three targeted interventions will close the gap to DFI-ready and significantly improve your capital options.';
+    stage='Capital Ready'; stageDesc='Strengthen your ESG evidence to meet the expectations of banks, DFIs and investors.';
+    checklist=['ESG Policy & Governance','Materiality & Risk','Carbon Baseline','Reporting Systems','Board Alignment','DFI Documentation'];
+    setRoadmap(2,2,1,0,0);
+  } else if(score >= 50){
+    status='Developing Readiness'; desc='Foundational gaps remain. A structured NatureShield programme will close the key barriers within 6–9 months and significantly expand your capital options.';
+    stage='ESG Framework'; stageDesc='Build the policies, data systems and governance structures that lenders and investors require before engaging on terms.';
+    checklist=['Board ESG mandate','GHG inventory','Risk framework','KPI definition','Data systems','Stakeholder mapping'];
+    setRoadmap(2,1,0,0,0);
+  } else {
+    status='Early Stage'; desc='Significant groundwork is needed before engaging capital providers. NatureShield builds from your current position — the gap is closable with a structured programme.';
+    stage='Baseline'; stageDesc='Understand your environmental starting point before building the framework that capital providers require.';
+    checklist=['Scope 1 GHG survey','Energy audit','Risk identification','Governance review','Stakeholder map','Gap analysis'];
+    setRoadmap(1,0,0,0,0);
+  }
+  set('score-label', status);
+  set('score-desc',  desc);
+  set('rp-stage',    stage);
+  set('rp-desc',     stageDesc);
+
+  // Update checklist
+  var cl = document.getElementById('road-checklist');
+  if(cl) cl.innerHTML = checklist.map(function(i){ return '<li>'+i+'</li>'; }).join('');
+
+  // Colour code score label
+  var slEl = document.getElementById('score-label');
+  if(slEl) slEl.style.color = score>=80?'var(--teal)':score>=65?'var(--gold)':'#b84040';
+
+  // Dimension scores
+  var gov=parseInt(g('gov','82')), strat=parseInt(g('strategy','64')),
+      risk=parseInt(g('risk','48')), metrics=parseInt(g('metrics','31')),
+      reporting=parseInt(g('reporting','55')), carbon=parseInt(g('carbon','72'));
+
+  set('r-gov',gov); set('r-strategy',strat); set('r-risk',risk);
+  set('r-metrics',metrics); set('r-reporting',reporting); set('r-carbon',carbon);
+
+  // Colour code radar labels
+  function colRl(id,val){
+    var el=document.getElementById(id); if(!el)return;
+    var strong=el.querySelector('strong'); if(!strong)return;
+    strong.style.color=val>=70?'var(--teal)':val>=50?'var(--gold)':'#b84040';
+    el.className=el.className.replace(/c-\w+/g,'');
+  }
+  colRl('r-gov',gov);colRl('r-strategy',strat);colRl('r-risk',risk);
+  colRl('r-metrics',metrics);colRl('r-reporting',reporting);colRl('r-carbon',carbon);
+
+  // Radar polygon (cx=150, cy=150, maxR=130)
+  var cx=150,cy=150,R=130;
+  var angles=[-90,-30,30,90,150,210];
+  var vals=[gov,strat,risk,metrics,reporting,carbon];
+  var pts=angles.map(function(a,i){
+    var r=R*(vals[i]/100), rad=a*Math.PI/180;
+    return (cx+r*Math.cos(rad)).toFixed(1)+','+(cy+r*Math.sin(rad)).toFixed(1);
+  });
+  var poly=document.getElementById('r-poly');
+  if(poly) poly.setAttribute('points',pts.join(' '));
+  var dotIds=['rd0','rd1','rd2','rd3','rd4','rd5'];
+  dotIds.forEach(function(id,i){
+    var el=document.getElementById(id); if(!el)return;
+    var xy=pts[i].split(',');
+    el.setAttribute('cx',xy[0]); el.setAttribute('cy',xy[1]);
+  });
+
+  // Emissions
+  set('em-num', parseFloat(g('emissions','13.12')).toFixed(2));
+
+  // Percentile
+  set('percentile', g('percentile','68')+'%');
+
+  // Sub header
+  var sub=document.getElementById('rh-sub');
+  if(sub) sub.textContent='Indicative diagnostic result for '+g('sector','your organisation')+' · '+g('size','')+' · '+g('objective','Capital readiness')+'. Scroll through for your full score, radar, capital pathway and access potential.';
+
+  function setRoadmap(n1,n2,n3,n4,n5){
+    var nodes=[
+      {id:'rn1',s:n1},{id:'rn2',s:n2},{id:'rn3',s:n3},{id:'rn4',s:n4},{id:'rn5',s:n5}
+    ];
+    nodes.forEach(function(n){
+      var el=document.getElementById(n.id); if(!el)return;
+      el.className='road-node '+(n.s===3?'done':n.s===2?'done':n.s===1?'current':'future');
+    });
+  }
+})();
+
+function handleSubmit(){
+  document.getElementById('cf-btn').style.display='none';
+  document.getElementById('cf-confirm').style.display='block';
+}
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    var t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+});
+</script>
+</body>
+</html>

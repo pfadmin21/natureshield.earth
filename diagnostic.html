@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NatureShield · Capital Readiness Diagnostic</title>
+<meta name="description" content="Run NatureShield's 90-second capital readiness diagnostic. Understand your ESG position across six dimensions and receive an indicative score, radar and pathway."/>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@300;400;500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#06111A;--ink2:#0b1c28;--ink3:#0d2030;
+  --teal:#0A7070;--teal2:#0d8a8a;
+  --gold:#C09A3C;--gold2:#d4aa44;
+  --cream:#F7F3EC;
+  --smoke:rgba(247,243,236,0.55);
+  --dim:rgba(247,243,236,0.35);
+  --faint:rgba(247,243,236,0.12);
+  --border:rgba(247,243,236,0.10);
+}
+html{font-family:"Manrope",sans-serif;background:var(--ink);color:var(--cream);overflow-x:hidden;scroll-behavior:smooth;}
+a{text-decoration:none;color:inherit;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;justify-content:space-between;padding:0 52px;height:60px;background:rgba(6,17,26,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.nav-brand{display:flex;flex-direction:column;}
+.nav-name{font-family:"EB Garamond",serif;font-size:18px;letter-spacing:3px;color:var(--cream);text-transform:uppercase;line-height:1;}
+.nav-name em{font-style:normal;color:var(--gold);}
+.nav-tag{font-size:7px;letter-spacing:2.5px;text-transform:uppercase;color:var(--dim);margin-top:2px;font-family:"DM Mono",monospace;}
+.nav-links{display:flex;align-items:center;}
+.nl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:6px 13px;transition:color .2s;font-family:"DM Mono",monospace;}
+.nl:hover{color:var(--cream);}
+.nav-cta{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);padding:8px 18px;font-family:"DM Mono",monospace;background:none;cursor:pointer;margin-left:14px;transition:all .2s;}
+.nav-cta:hover{background:var(--gold);color:var(--ink);}
+
+/* HERO */
+.diag-hero{
+  padding:110px 52px 64px;
+  text-align:center;
+  background:linear-gradient(180deg,var(--ink) 0%,var(--ink2) 100%);
+  border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.diag-hero::before{content:"";position:absolute;left:50%;top:-220px;transform:translateX(-50%);width:700px;height:700px;border:1px solid rgba(192,154,60,0.08);border-radius:50%;}
+.diag-hero::after{content:"";position:absolute;left:50%;top:-140px;transform:translateX(-50%);width:420px;height:420px;border:1px solid rgba(192,154,60,0.06);border-radius:50%;}
+.diag-kicker{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-family:"DM Mono",monospace;margin-bottom:20px;position:relative;z-index:1;opacity:0;animation:fadeUp .6s .1s forwards;}
+.diag-h1{font-family:"EB Garamond",serif;font-size:clamp(42px,5.5vw,72px);font-weight:400;color:var(--cream);line-height:.97;letter-spacing:-1px;margin-bottom:18px;position:relative;z-index:1;opacity:0;animation:fadeUp .7s .2s forwards;}
+.diag-h1 em{color:var(--gold);}
+.diag-hero-body{font-size:14px;color:var(--smoke);line-height:1.85;max-width:600px;margin:0 auto 32px;font-weight:300;position:relative;z-index:1;opacity:0;animation:fadeUp .7s .3s forwards;}
+.diag-meta{display:flex;align-items:center;justify-content:center;gap:32px;position:relative;z-index:1;opacity:0;animation:fadeUp .6s .4s forwards;}
+.diag-meta-item{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--dim);font-weight:300;}
+.diag-meta-dot{width:5px;height:5px;border-radius:50%;background:var(--teal);}
+
+/* WHAT THIS MEASURES */
+.diag-measures{background:var(--ink2);border-bottom:1px solid var(--border);padding:48px 52px;}
+.dm-inner{max-width:1100px;margin:0 auto;}
+.dm-kicker{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-family:"DM Mono",monospace;margin-bottom:20px;}
+.dm-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;background:var(--border);}
+.dm-card{background:var(--ink2);padding:22px 18px;text-align:center;transition:background .2s;}
+.dm-card:hover{background:var(--ink3);}
+.dm-icon{width:38px;height:38px;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+.dm-icon svg{width:16px;height:16px;stroke:var(--gold);fill:none;stroke-width:1.4;}
+.dm-label{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--cream);font-family:"DM Mono",monospace;margin-bottom:6px;}
+.dm-desc{font-size:10px;color:var(--dim);line-height:1.6;font-weight:300;}
+
+/* FORM */
+.diag-form-wrap{background:var(--ink);padding:64px 52px 80px;}
+.diag-form-inner{max-width:960px;margin:0 auto;display:grid;grid-template-columns:1fr 320px;gap:48px;align-items:start;}
+.form-card{background:rgba(247,243,236,0.03);border:1px solid var(--border);padding:44px;}
+.form-eyebrow{font-size:8px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-family:"DM Mono",monospace;margin-bottom:8px;}
+.form-title{font-family:"EB Garamond",serif;font-size:32px;font-weight:400;color:var(--cream);margin-bottom:8px;line-height:1.02;}
+.form-title em{color:var(--gold);}
+.form-sub{font-size:12px;color:var(--dim);line-height:1.75;margin-bottom:32px;font-weight:300;}
+
+/* Field groups */
+.fgroup{margin-bottom:20px;}
+.fgroup-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-family:"DM Mono",monospace;margin-bottom:12px;display:block;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.field{margin-bottom:12px;}
+.field:last-child{margin-bottom:0;}
+.field label{font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:6px;font-family:"DM Mono",monospace;}
+select.fld{width:100%;background:rgba(247,243,236,0.04);border:1px solid rgba(247,243,236,0.12);padding:11px 14px;font-size:12px;font-family:"DM Mono",monospace;color:var(--cream);outline:none;transition:border-color .2s;appearance:none;cursor:pointer;}
+select.fld:focus{border-color:var(--teal);}
+select.fld option{background:var(--ink2);color:var(--cream);}
+
+/* Scoring hint inside form */
+.score-hint{background:rgba(10,112,112,0.08);border:1px solid rgba(10,112,112,0.2);border-left:3px solid var(--teal);padding:16px 18px;margin-top:20px;}
+.score-hint-label{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);font-family:"DM Mono",monospace;margin-bottom:6px;}
+.score-hint-body{font-size:11px;color:var(--smoke);line-height:1.65;font-weight:300;}
+
+.run-btn{width:100%;padding:15px;background:var(--gold);color:var(--ink);border:none;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;font-family:"DM Mono",monospace;font-weight:500;transition:background .2s;margin-top:20px;}
+.run-btn:hover{background:var(--gold2);}
+.result-gate{display:none;margin-top:18px;padding:22px 24px;background:rgba(10,112,112,0.1);border:1px solid rgba(10,112,112,0.3);border-left:3px solid var(--teal);}
+.result-gate.visible{display:block;}
+.result-gate strong{display:block;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);font-family:"DM Mono",monospace;margin-bottom:8px;}
+.result-gate p{font-size:13px;color:var(--smoke);margin-bottom:16px;line-height:1.7;}
+.result-gate a{display:inline-flex;font-family:"DM Mono",monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;background:var(--teal);color:var(--cream);padding:12px 20px;transition:background .2s;}
+.result-gate a:hover{background:var(--teal2);}
+
+/* Sidebar */
+.form-sidebar{display:flex;flex-direction:column;gap:2px;}
+.sidebar-card{background:var(--ink2);border:1px solid var(--border);padding:24px;}
+.sidebar-card + .sidebar-card{border-top:none;}
+.sc-label{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-family:"DM Mono",monospace;margin-bottom:12px;}
+.sc-body{font-size:12px;color:var(--dim);line-height:1.7;font-weight:300;}
+.sc-stat{font-family:"EB Garamond",serif;font-size:40px;color:var(--cream);line-height:.9;letter-spacing:-1px;margin:10px 0 6px;}
+.sc-stat-label{font-size:11px;color:var(--dim);font-weight:300;}
+.sc-list{list-style:none;margin-top:10px;}
+.sc-list li{font-size:11px;color:var(--dim);padding:7px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;font-weight:300;}
+.sc-list li::before{content:"";width:3px;height:3px;border-radius:50%;background:var(--teal);flex-shrink:0;}
+.sc-list li:last-child{border-bottom:none;}
+.sc-link{display:inline-flex;margin-top:14px;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal);border:1px solid rgba(10,112,112,0.25);padding:9px 14px;font-family:"DM Mono",monospace;transition:all .2s;}
+.sc-link:hover{background:rgba(10,112,112,0.1);}
+
+/* WHY RUN */
+.why{background:var(--ink2);padding:64px 52px;border-top:1px solid var(--border);}
+.why-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;background:var(--border);}
+.why-card{background:var(--ink2);padding:32px 28px;}
+.why-n{font-family:"EB Garamond",serif;font-size:48px;color:var(--gold);opacity:.25;line-height:.85;margin-bottom:14px;letter-spacing:-2px;}
+.why-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--cream);font-family:"DM Mono",monospace;margin-bottom:10px;}
+.why-body{font-size:12px;color:var(--dim);line-height:1.75;font-weight:300;}
+
+/* FOOTER */
+footer{background:#040b12;border-top:1px solid var(--border);padding:36px 52px 24px;}
+.footer-row{max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.footer-wm{font-family:"EB Garamond",serif;font-size:20px;color:var(--cream);}
+.footer-wm em{color:var(--gold);font-style:italic;}
+.footer-links{display:flex;gap:20px;}
+.footer-links a{font-size:10px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;font-family:"DM Mono",monospace;transition:color .2s;}
+.footer-links a:hover{color:var(--cream);}
+.footer-copy{font-size:10px;color:rgba(247,243,236,0.18);}
+
+@media(max-width:1000px){
+  nav{padding:0 24px;}.nav-links{display:none;}
+  .diag-hero,.diag-form-wrap,.diag-measures,.why{padding-left:28px;padding-right:28px;}
+  .diag-form-inner{grid-template-columns:1fr;}.form-sidebar{display:none;}
+  .dm-grid{grid-template-columns:1fr 1fr 1fr;}
+  .why-inner{grid-template-columns:1fr;}
+  footer{padding:28px 24px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="natureshield.html" class="nav-brand">
+    <div class="nav-name">NATURE<em>SHIELD</em></div>
+    <div class="nav-tag">Progress. Capital. Nature.</div>
+  </a>
+  <div class="nav-links">
+    <a href="natureshield.html#about-detail" class="nl">About</a>
+    <a href="natureshield.html#pathway" class="nl">Capital Pathways</a>
+    <a href="natureshield.html#debt-nature" class="nl">Debt for Nature</a>
+    <a href="natureshield.html#instruments" class="nl">Instruments</a>
+    <a href="natureshield.html#contact" class="nl">Contact</a>
+  </div>
+  <a href="diagnostic.html" class="nav-cta" style="background:rgba(192,154,60,0.1);">← Run Assessment</a>
+</nav>
+
+<!-- HERO -->
+<section class="diag-hero">
+  <div class="diag-kicker">90-Second Diagnostic</div>
+  <h1 class="diag-h1">Assess your <em>capital readiness.</em></h1>
+  <p class="diag-hero-body">A fast indicative screener across six ESG dimensions. Designed for CEOs, CFOs, sustainability leads and project developers preparing for banks, DFIs, investors or ISSB disclosure. No data shared. No obligation.</p>
+  <div class="diag-meta">
+    <div class="diag-meta-item"><div class="diag-meta-dot"></div>90 seconds to complete</div>
+    <div class="diag-meta-item"><div class="diag-meta-dot"></div>6 dimensions scored</div>
+    <div class="diag-meta-item"><div class="diag-meta-dot"></div>Instant dashboard result</div>
+    <div class="diag-meta-item"><div class="diag-meta-dot"></div>No registration required</div>
+  </div>
+</section>
+
+<!-- WHAT WE MEASURE -->
+<section class="diag-measures">
+  <div class="dm-inner">
+    <div class="dm-kicker">Six dimensions assessed</div>
+    <div class="dm-grid">
+      <div class="dm-card">
+        <div class="dm-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>
+        <div class="dm-label">Governance</div>
+        <div class="dm-desc">Board oversight, ESG accountability and policy framework maturity</div>
+      </div>
+      <div class="dm-card">
+        <div class="dm-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div>
+        <div class="dm-label">Strategy</div>
+        <div class="dm-desc">ESG integration into business strategy, capital planning and stakeholder positioning</div>
+      </div>
+      <div class="dm-card">
+        <div class="dm-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+        <div class="dm-label">Risk Management</div>
+        <div class="dm-desc">Climate risk identification, physical and transition risk assessment</div>
+      </div>
+      <div class="dm-card">
+        <div class="dm-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M7 12h10M7 8h6M7 16h4"/></svg></div>
+        <div class="dm-label">Metrics & Targets</div>
+        <div class="dm-desc">KPI definition, science-based targets and performance measurement systems</div>
+      </div>
+      <div class="dm-card">
+        <div class="dm-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></div>
+        <div class="dm-label">Reporting</div>
+        <div class="dm-desc">Disclosure quality, TCFD alignment and stakeholder communication</div>
+      </div>
+      <div class="dm-card">
+        <div class="dm-icon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 010 20"/><path d="M12 8v4l3 3"/></svg></div>
+        <div class="dm-label">Carbon Data</div>
+        <div class="dm-desc">GHG inventory quality, scope coverage and emission factor methodology</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FORM -->
+<section class="diag-form-wrap">
+  <div class="diag-form-inner">
+
+    <div class="form-card">
+      <div class="form-eyebrow">Diagnostic Input</div>
+      <div class="form-title">Capital Readiness <em>Diagnostic</em></div>
+      <p class="form-sub">Answer seven questions. Your indicative score, radar chart and capital pathway are generated immediately and privately in your browser.</p>
+
+      <!-- Organisation context -->
+      <div class="fgroup">
+        <span class="fgroup-label">Organisation Context</span>
+        <div class="field">
+          <label>Organisation / project type</label>
+          <select class="fld" id="d-sector">
+            <option value="Hospitality / Hotels">Hospitality / Hotels</option>
+            <option value="Finance / Banking">Finance / Banking</option>
+            <option value="Manufacturing">Manufacturing</option>
+            <option value="Real Estate / Property">Real Estate / Property</option>
+            <option value="Transport / Logistics">Transport / Logistics</option>
+            <option value="Technology / ICT">Technology / ICT</option>
+            <option value="Agro-industry">Agro-industry</option>
+            <option value="Sovereign / Public Sector">Sovereign / Public Sector</option>
+            <option value="Conservation / NGO">Conservation / NGO</option>
+            <option value="Energy / Utilities">Energy / Utilities</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Organisation size</label>
+            <select class="fld" id="d-size">
+              <option value="1–50 employees">1–50 employees</option>
+              <option value="51–200 employees" selected>51–200 employees</option>
+              <option value="200–1000 employees">200–1,000 employees</option>
+              <option value="1000+ employees">1,000+ employees</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Annual turnover</label>
+            <select class="fld" id="d-turnover">
+              <option value="Below USD 1M">Below USD 1M</option>
+              <option value="USD 1–5M">USD 1–5M</option>
+              <option value="USD 5–20M" selected>USD 5–20M</option>
+              <option value="USD 20–100M">USD 20–100M</option>
+              <option value="USD 100M+">USD 100M+</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Capital objective -->
+      <div class="fgroup">
+        <span class="fgroup-label">Capital Objective</span>
+        <div class="field-row">
+          <div class="field">
+            <label>Primary capital objective</label>
+            <select class="fld" id="d-objective">
+              <option value="Commercial bank / green facility">Commercial bank / green facility</option>
+              <option value="DFI / impact investor funding">DFI / impact investor funding</option>
+              <option value="Debt-for-nature swap">Debt-for-nature swap</option>
+              <option value="Green bond issuance">Green bond issuance</option>
+              <option value="Supplier / client ESG request">Supplier / client ESG request</option>
+              <option value="ISSB / board reporting readiness">ISSB / board reporting readiness</option>
+              <option value="Carbon credit origination">Carbon credit origination</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Target timeline</label>
+            <select class="fld" id="d-timeline">
+              <option value="0–3 months">0–3 months (urgent)</option>
+              <option value="3–6 months">3–6 months</option>
+              <option value="6–12 months" selected>6–12 months</option>
+              <option value="12–24 months">12–24 months</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESG Maturity -->
+      <div class="fgroup">
+        <span class="fgroup-label">ESG Maturity</span>
+        <div class="field-row">
+          <div class="field">
+            <label>Board ESG oversight?</label>
+            <select class="fld" id="d-board">
+              <option value="0">No formal oversight</option>
+              <option value="1" selected>Informal / partial</option>
+              <option value="2">Board-approved ESG committee</option>
+              <option value="3">Integrated into board mandate</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Climate risk assessment?</label>
+            <select class="fld" id="d-risk">
+              <option value="0">Not started</option>
+              <option value="1" selected>Basic / incomplete</option>
+              <option value="2">Documented, internal use</option>
+              <option value="3">Disclosed to stakeholders</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>GHG inventory status?</label>
+            <select class="fld" id="d-ghg">
+              <option value="0">No inventory</option>
+              <option value="1" selected>Scope 1 only</option>
+              <option value="2">Scope 1 & 2</option>
+              <option value="3">Scope 1, 2 & 3 verified</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ESG reporting published?</label>
+            <select class="fld" id="d-reporting">
+              <option value="0">No public reporting</option>
+              <option value="1" selected>Internal reports only</option>
+              <option value="2">Annual sustainability report</option>
+              <option value="3">TCFD / ISSB aligned disclosure</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="score-hint">
+        <div class="score-hint-label">How scoring works</div>
+        <div class="score-hint-body">Your inputs are weighted across six dimensions (Governance, Strategy, Risk, Metrics, Reporting, Carbon Data) and compared against a sector baseline. The result is indicative only — a full NatureShield mandate produces a verified, audit-ready assessment.</div>
+      </div>
+
+      <button class="run-btn" onclick="runDiagnostic()">Generate my readiness dashboard →</button>
+
+      <div class="result-gate" id="gate">
+        <strong>Dashboard generated</strong>
+        <p>Your indicative capital readiness score and full dashboard are ready. Results open privately in your browser — nothing is stored or transmitted.</p>
+        <a id="gate-link" href="results-dashboard.html">Open my dashboard →</a>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="form-sidebar">
+      <div class="sidebar-card">
+        <div class="sc-label">What you receive</div>
+        <ul class="sc-list">
+          <li>Overall capital readiness score /100</li>
+          <li>Six-dimension radar chart</li>
+          <li>Capital pathway position</li>
+          <li>Emissions breakdown estimate</li>
+          <li>Sector benchmarking</li>
+          <li>Potential access amounts by instrument</li>
+        </ul>
+      </div>
+      <div class="sidebar-card">
+        <div class="sc-label">Sector context</div>
+        <div class="sc-stat">52</div>
+        <div class="sc-stat-label">average readiness score across Mauritius and SADC corporates assessed to date</div>
+        <div class="sc-stat" style="color:var(--teal);margin-top:14px;">70+</div>
+        <div class="sc-stat-label">the threshold score at which DFI and bank engagement becomes significantly more productive</div>
+      </div>
+      <div class="sidebar-card">
+        <div class="sc-label">Already published</div>
+        <div class="sc-body">Two NatureShield GHG reports are live — NS-MU-2026-001 (River Hub, 13.12 tCO₂e) and NS-MU-2026-002 (African Circuit event, 320.96 tCO₂e). The diagnostic draws on these methodologies.</div>
+        <a class="sc-link" href="natureshield.html#reports">View published reports →</a>
+      </div>
+      <div class="sidebar-card">
+        <div class="sc-label">After the diagnostic</div>
+        <div class="sc-body">If you want to convert your indicative score into a full, verified ESG baseline suitable for DFI submission or ISSB disclosure, contact NatureShield to scope a mandate.</div>
+        <a class="sc-link" href="natureshield.html#contact">Start a mandate →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY RUN THIS -->
+<section class="why">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="dm-kicker" style="text-align:center;margin-bottom:24px;">Why run this diagnostic</div>
+    <div class="why-inner">
+      <div class="why-card">
+        <div class="why-n">01</div>
+        <div class="why-title">Understand your position before approaching capital</div>
+        <div class="why-body">Banks, DFIs and impact investors assess ESG readiness before engaging on terms. Knowing your score — and the specific gaps — means you walk into those conversations prepared, not surprised. The diagnostic takes 90 seconds; the insight is worth considerably more.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-n">02</div>
+        <div class="why-title">Identify the highest-value improvements</div>
+        <div class="why-body">The six-dimension radar identifies exactly where your organisation is underweight. In most cases, one or two targeted interventions — a GHG inventory, a board ESG mandate, a materiality assessment — move the total score by 15–25 points and meaningfully expand your capital options.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-n">03</div>
+        <div class="why-title">Scope a NatureShield mandate with precision</div>
+        <div class="why-body">If you decide to engage NatureShield, the diagnostic output gives us a precise starting point. We scope the mandate around your actual gaps, not a generic checklist. This reduces time, cost and friction — and means the first deliverable lands faster.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-row">
+    <div class="footer-wm">Nature<em>Shield</em></div>
+    <div class="footer-links">
+      <a href="natureshield.html">Homepage</a>
+      <a href="natureshield.html#debt-nature">Debt for Nature</a>
+      <a href="natureshield.html#instruments">Instruments</a>
+      <a href="natureshield.html#contact">Contact</a>
+    </div>
+    <div class="footer-copy">© 2026 NatureShield · The Philanthropic Foundation SPV · Republic of Mauritius</div>
+  </div>
+</footer>
+
+<script>
+function runDiagnostic(){
+  var sector   = document.getElementById('d-sector').value;
+  var size     = document.getElementById('d-size').value;
+  var turnover = document.getElementById('d-turnover').value;
+  var objective= document.getElementById('d-objective').value;
+  var timeline = document.getElementById('d-timeline').value;
+  var board    = parseInt(document.getElementById('d-board').value);
+  var risk     = parseInt(document.getElementById('d-risk').value);
+  var ghg      = parseInt(document.getElementById('d-ghg').value);
+  var rep      = parseInt(document.getElementById('d-reporting').value);
+
+  // Scoring model — weighted across 6 dimensions
+  var turnoverBonus = turnover==='USD 100M+'?20:turnover==='USD 20–100M'?12:turnover==='USD 5–20M'?6:0;
+  var sizeBonus     = size==='1000+ employees'?10:size==='200–1000 employees'?6:size==='51–200 employees'?3:0;
+  var objBonus      = objective==='Debt-for-nature swap'||objective==='Green bond issuance'?8:objective==='DFI / impact investor funding'?6:0;
+  var urgency       = timeline==='0–3 months'?5:timeline==='3–6 months'?3:0;
+
+  var gov      = Math.min(100, 18 + board*22 + (risk>0?8:0) + sizeBonus);
+  var strategy = Math.min(100, 28 + turnoverBonus + objBonus + (board>1?10:0));
+  var riskScore= Math.min(100, 10 + risk*25 + board*6 + (ghg>0?8:0));
+  var metrics  = Math.min(100, 8  + ghg*20  + (board>1?12:0) + (rep>1?10:0) + turnoverBonus/2);
+  var reporting= Math.min(100, 10 + rep*22  + (board>0?8:0)  + urgency + (objective==='ISSB / board reporting readiness'?12:0));
+  var carbon   = Math.min(100, 20 + ghg*22  + (risk>0?10:0)  + (sector==='Sovereign / Public Sector'?10:0));
+
+  var total    = Math.round((gov+strategy+riskScore+metrics+reporting+carbon)/6);
+  var potential= Math.min(99, total + Math.round(16 + (3-Math.min(board,3))*4));
+
+  // Emissions estimate
+  var emBase = size==='1–50 employees'?6.2:size==='51–200 employees'?13.12:size==='200–1000 employees'?38.4:95.0;
+  var percentile = total>85?92:total>75?80:total>65?62:total>55?42:total>45?28:15;
+
+  var params = new URLSearchParams({
+    sector, size, turnover, objective, timeline,
+    score:total, potential, gov, strategy,
+    risk:riskScore, metrics, reporting, carbon,
+    emissions:emBase.toFixed(2), percentile
+  });
+
+  document.getElementById('gate-link').href = 'results-dashboard.html?' + params.toString();
+  var gate = document.getElementById('gate');
+  gate.classList.add('visible');
+  gate.scrollIntoView({behavior:'smooth', block:'center'});
+}
+</script>
+</body>
+</html>
